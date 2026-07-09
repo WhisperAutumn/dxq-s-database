@@ -1,0 +1,16 @@
+{
+  "name": "duanxueqi-miniprogram-ui-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "UI automation tests for the WeChat miniprogram client.",
+  "scripts": {
+    "test:ui": "jest --config jest.ui.config.js --runInBand",
+    "test:ui:watch": "jest --config jest.ui.config.js --watch --runInBand",
+    "test:ui:doctor": "node tests/ui/doctor.js",
+    "backend:mock": "node tests/ui/mock-backend.js"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "miniprogram-automator": "^0.12.1"
+  }
+}

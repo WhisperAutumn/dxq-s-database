@@ -1,0 +1,10 @@
+node_modules/
+backend/.venv-win/
+miniprogram/minitest/
+miniprogram/project.private.config.json
+miniprogram/project.private.config.json.bak-*
+tests/ui/artifacts/
+tests/ui/wechat-devtools-node
+tests/ui/*-probe.js
+tests/ui/debug-launch.js
+tests/ui/connect.test.js
