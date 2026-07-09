@@ -19,6 +19,7 @@ Swagger 文档:
 ## 文档目录
 
 - [测试计划](./test-plan.md)
+- [测试报告](./test-report.md)
 - [执行清单](./execution-checklist.md)
 - [GET / 测试用例](./root-test.md)
 - [POST /api/upload 测试用例](./upload-test.md)
