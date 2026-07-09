@@ -1,0 +1,113 @@
+<!--
+  首页 —— 拍照/选图 → 上传 → 结果预览
+-->
+<view class="page">
+  <!-- ====== 步骤1：选择图片 ====== -->
+  <view class="upload-section" wx:if="{{!loading && !result}}">
+    <view class="step-title">上传车内图片进行人脸检测</view>
+
+    <!-- 图片选择区域 -->
+    <view class="image-picker" bindtap="chooseImage" wx:if="{{!imagePath}}">
+      <view class="picker-placeholder">
+        <view class="picker-icon">📷</view>
+        <view class="picker-text">点击拍照或选择图片</view>
+        <view class="picker-hint">支持 jpg / png 格式</view>
+      </view>
+    </view>
+
+    <!-- 已选图片预览 -->
+    <view class="image-preview" wx:if="{{imagePath}}">
+      <image src="{{imagePath}}" mode="widthFix" class="preview-image" />
+      <view class="preview-actions">
+        <button class="btn-outline" bindtap="chooseImage" size="mini">重新选择</button>
+        <button class="btn-primary" bindtap="startDetect" disabled="{{uploading}}">
+          {{uploading ? '检测中...' : '开始检测'}}
+        </button>
+      </view>
+    </view>
+
+    <!-- 上传进度 -->
+    <view class="progress-bar" wx:if="{{uploading}}">
+      <view class="progress-fill" style="width: {{progress}}%"></view>
+      <text class="progress-text">{{progress}}%</text>
+    </view>
+  </view>
+
+  <!-- ====== 状态：加载中 ====== -->
+  <view class="loading-container" wx:if="{{loading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">正在检测人脸，请稍候...</text>
+    <text class="loading-sub">这可能需要几秒钟</text>
+  </view>
+
+  <!-- ====== 状态：检测结果 ====== -->
+  <view class="result-section" wx:if="{{result}}">
+    <!-- 标注图 -->
+    <view class="result-image-wrap">
+      <image src="data:image/jpeg;base64,{{result.annotated_image}}" mode="widthFix" class="result-image" />
+    </view>
+
+    <!-- 统计概览 -->
+    <view class="stats-row">
+      <view class="stat-item">
+        <text class="stat-num">{{result.total_faces}}</text>
+        <text class="stat-label">检测到人脸</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-num green">{{result.recognized}}</text>
+        <text class="stat-label">已识别</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-num red">{{result.new_registered}}</text>
+        <text class="stat-label">新注册</text>
+      </view>
+    </view>
+
+    <!-- 人脸列表 -->
+    <view class="card">
+      <view class="card-title">检测详情</view>
+      <view class="face-item" wx:for="{{result.faces}}" wx:key="face_id">
+        <view class="face-header">
+          <view class="face-id-row">
+            <text class="tag {{item.is_new ? 'tag-red' : 'tag-green'}}">
+              {{item.is_new ? '新' : '识'}}
+            </text>
+            <text class="face-id">{{item.face_id}}</text>
+          </view>
+          <text class="face-similarity" wx:if="{{!item.is_new}}">相似度 {{item.similarity}}%</text>
+        </view>
+        <view class="face-info">
+          <view class="info-item">
+            <text class="info-label">座位</text>
+            <text class="info-value">{{seatLabel(item.seat)}}</text>
+          </view>
+          <view class="info-item">
+            <text class="info-label">性别</text>
+            <text class="info-value">{{item.gender === 1 ? '男' : '女'}}</text>
+          </view>
+          <view class="info-item">
+            <text class="info-label">年龄</text>
+            <text class="info-value">{{item.age}} 岁</text>
+          </view>
+        </view>
+        <view class="face-bbox">
+          <text class="info-label">坐标</text>
+          <text class="info-value small">[{{item.bbox[0]}}, {{item.bbox[1]}}, {{item.bbox[2]}}, {{item.bbox[3]}}]</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 操作按钮 -->
+    <view class="result-actions">
+      <button class="btn-outline" bindtap="resetDetect">继续检测</button>
+      <button class="btn-primary" bindtap="viewHistory">查看历史</button>
+    </view>
+  </view>
+
+  <!-- ====== 错误状态 ====== -->
+  <view class="error-state" wx:if="{{error}}">
+    <view class="error-icon">⚠️</view>
+    <text class="error-text">{{error}}</text>
+    <button class="btn-primary" bindtap="retry" style="margin-top: 32rpx;">重试</button>
+  </view>
+</view>

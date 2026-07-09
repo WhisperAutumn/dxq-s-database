@@ -1,0 +1,60 @@
+<!--
+  人脸库管理页 —— 查看/删除已注册人脸
+-->
+<view class="page">
+  <!-- 头部统计 -->
+  <view class="header-bar">
+    <view class="header-stat">
+      <text class="header-num">{{faces.length}}</text>
+      <text class="header-label">已注册人脸</text>
+    </view>
+    <view class="header-actions">
+      <button class="btn-refresh" bindtap="loadFaces" disabled="{{loading}}">
+        {{loading ? '刷新中...' : '🔄 刷新'}}
+      </button>
+      <button class="btn-danger-outline" bindtap="confirmReset" wx:if="{{faces.length > 0}}">
+        重置
+      </button>
+    </view>
+  </view>
+
+  <!-- 加载中 -->
+  <view class="loading-container" wx:if="{{loading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <!-- 人脸列表 -->
+  <view class="face-list" wx:if="{{!loading && faces.length > 0}}">
+    <view
+      class="face-card"
+      wx:for="{{faces}}"
+      wx:key="id"
+    >
+      <view class="face-avatar">
+        <text class="avatar-text">{{item.id.slice(-3)}}</text>
+      </view>
+      <view class="face-info">
+        <text class="face-id">{{item.id}}</text>
+        <text class="face-desc">{{item.description || '已注册人脸'}}</text>
+        <text class="face-time" wx:if="{{item.created_at}}">注册时间：{{item.created_at}}</text>
+      </view>
+      <view class="face-action" catchtap="confirmDelete" data-id="{{item.id}}">
+        <text class="delete-btn">删除</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{!loading && faces.length === 0}}">
+    <view class="icon">📭</view>
+    <text class="text">人脸库为空</text>
+    <text class="sub-text">上传图片后会自动注册新人脸</text>
+  </view>
+
+  <!-- 错误 -->
+  <view class="error-state" wx:if="{{error}}">
+    <text class="error-text">{{error}}</text>
+    <button class="btn-primary" bindtap="loadFaces" style="margin-top: 24rpx;">重试</button>
+  </view>
+</view>

@@ -1,0 +1,12 @@
+__MACOSX/
+*.pyc
+__pycache__/
+*.egg-info/
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+duanxueqi/duanxueqi/backend/venv/
+duanxueqi.zip

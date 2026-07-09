@@ -1,0 +1,79 @@
+<!--
+  历史记录页 —— 查看历史检测记录，点击跳转详情
+-->
+<view class="page">
+  <!-- 头部 -->
+  <view class="header-bar">
+    <text class="header-title">检测历史</text>
+    <text class="header-count" wx:if="{{history.length > 0}}">共 {{history.length}} 条</text>
+    <button class="btn-clear" wx:if="{{history.length > 0}}" bindtap="confirmClear">
+      清空
+    </button>
+  </view>
+
+  <!-- 历史列表 -->
+  <view class="history-list" wx:if="{{history.length > 0}}">
+    <view
+      class="history-card"
+      wx:for="{{history}}"
+      wx:key="id"
+      data-index="{{index}}"
+      bindtap="viewDetail"
+    >
+      <!-- 缩略图 -->
+      <view class="thumbnail-wrap">
+        <image
+          src="data:image/jpeg;base64,{{item.thumbnail}}"
+          mode="aspectFill"
+          class="thumbnail"
+          wx:if="{{item.thumbnail}}"
+        />
+        <view class="thumbnail-placeholder" wx:if="{{!item.thumbnail}}">
+          <text>📷</text>
+        </view>
+      </view>
+
+      <!-- 信息 -->
+      <view class="history-info">
+        <view class="history-meta">
+          <text class="history-time">{{formatTime(item.time)}}</text>
+          <text class="history-count">{{item.total_faces}} 张人脸</text>
+        </view>
+
+        <!-- 人脸摘要 -->
+        <view class="face-summary">
+          <text
+            class="tag tag-green"
+            wx:for="{{item.faces}}"
+            wx:for-item="face"
+            wx:key="face_id"
+            wx:if="{{index < 4}}"
+          >
+            {{face.face_id}}
+          </text>
+          <text class="tag-more" wx:if="{{item.faces.length > 4}}">
+            +{{item.faces.length - 4}}
+          </text>
+        </view>
+
+        <!-- 座位分布 -->
+        <view class="seat-summary">
+          <text class="seat-item" wx:for="{{summarizeSeats(item.faces)}}" wx:key="*this">
+            {{item}}
+          </text>
+        </view>
+      </view>
+
+      <!-- 箭头 -->
+      <view class="arrow">›</view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{history.length === 0}}">
+    <view class="icon">📋</view>
+    <text class="text">暂无检测记录</text>
+    <text class="sub-text">去首页上传图片开始检测</text>
+    <button class="btn-primary" style="margin-top: 32rpx;" bindtap="goIndex">去检测</button>
+  </view>
+</view>

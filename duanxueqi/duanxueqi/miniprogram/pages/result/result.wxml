@@ -1,0 +1,91 @@
+<!--
+  结果详情页 —— 从历史记录或首页跳转，展示单次检测完整结果
+-->
+<view class="page">
+  <view wx:if="{{result}}" class="container">
+    <!-- 标注图全屏 -->
+    <view class="result-image-wrap">
+      <image
+        src="data:image/jpeg;base64,{{result.annotated_image || result.thumbnail}}"
+        mode="widthFix"
+        class="result-image"
+        bindtap="previewImage"
+      />
+      <view class="image-tip">点击查看大图</view>
+    </view>
+
+    <!-- 统计 -->
+    <view class="stats-row">
+      <view class="stat-item">
+        <text class="stat-num">{{result.total_faces}}</text>
+        <text class="stat-label">检测到人脸</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-num green">{{recognizedCount}}</text>
+        <text class="stat-label">已识别</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-num red">{{newCount}}</text>
+        <text class="stat-label">新注册</text>
+      </view>
+    </view>
+
+    <!-- 人脸列表 -->
+    <view class="card">
+      <view class="card-title">人脸详情 ({{result.faces.length}})</view>
+
+      <view class="face-card" wx:for="{{result.faces}}" wx:key="face_id">
+        <view class="face-card-header">
+          <view class="face-id-row">
+            <text class="tag {{item.is_new ? 'tag-red' : 'tag-green'}}">
+              {{item.is_new ? '新注册' : '已识别'}}
+            </text>
+            <text class="face-id">{{item.face_id}}</text>
+          </view>
+          <text class="face-sim" wx:if="{{!item.is_new}}">相似度 {{item.similarity}}%</text>
+        </view>
+
+        <view class="face-detail-grid">
+          <view class="detail-cell">
+            <text class="detail-label">座位位置</text>
+            <text class="detail-value highlight">{{seatLabel(item.seat)}}</text>
+          </view>
+          <view class="detail-cell">
+            <text class="detail-label">性别</text>
+            <text class="detail-value">{{item.gender === 1 ? '👨 男' : '👩 女'}}</text>
+          </view>
+          <view class="detail-cell">
+            <text class="detail-label">估算年龄</text>
+            <text class="detail-value">{{item.age}} 岁</text>
+          </view>
+          <view class="detail-cell full-width">
+            <text class="detail-label">人脸框坐标 (x1, y1, x2, y2)</text>
+            <text class="detail-value mono">[{{item.bbox[0]}}, {{item.bbox[1]}}, {{item.bbox[2]}}, {{item.bbox[3]}}]</text>
+          </view>
+        </view>
+
+        <!-- 座位示意图 -->
+        <view class="seat-indicator">
+          <seat-dot wx:for="{{seatPositions}}" wx:key="name"
+            class="{{item.seat === name ? 'active' : ''}}"
+            style="grid-area: {{name}}"
+          >
+            {{label}}
+          </seat-dot>
+        </view>
+      </view>
+    </view>
+
+    <!-- 检测时间 -->
+    <view class="meta-info" wx:if="{{result.time}}">
+      <text>检测时间：{{formatTime(result.time)}}</text>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{!result}}">
+    <view class="icon">📭</view>
+    <text class="text">暂无检测结果</text>
+    <button class="btn-primary" style="margin-top: 32rpx;" bindtap="goIndex">去检测</button>
+  </view>
+</view>
